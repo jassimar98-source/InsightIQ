@@ -3,687 +3,463 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
-import base64
 from pathlib import Path
 
-# ================= PAGE CONFIG =================
-
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="InsightIQ | Analytics Platform",
+    page_title="InsightIQ | Data Analytics",
     page_icon="📊",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# ================= PROFESSIONAL UI =================
-
+# ---------------- DESIGN ----------------
 st.markdown("""
 <style>
 .stApp {
-    background-color: #F4F7FC;
-    color: #1E293B;
+    background-color: #F4F7FB;
+    color: #172B4D;
 }
-
-.block-container {
-    max-width: 1250px;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+[data-testid="stSidebar"] {
+    background: #101D35;
 }
-
+[data-testid="stSidebar"] * {
+    color: white !important;
+}
 .hero {
-    background: linear-gradient(120deg, #142B4A, #1D4E89, #087F8C);
-    padding: 30px;
-    border-radius: 18px;
+    background: linear-gradient(120deg, #10213D, #174A75, #087E8B);
+    padding: 35px;
+    border-radius: 16px;
     color: white;
     margin-bottom: 25px;
 }
-
 .hero h1 {
-    color: white !important;
-    font-size: 40px;
-    margin-bottom: 5px;
+    font-size: 42px;
+    margin-bottom: 8px;
 }
-
 .hero p {
-    color: #E0ECF8;
-    font-size: 16px;
+    font-size: 17px;
+    color: #E2EDF7;
 }
-
-h1, h2, h3 {
-    color: #17365D;
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    border: 1px solid #E3EAF2;
+    margin-bottom: 18px;
 }
-
-div.stButton > button,
-div.stDownloadButton > button {
-    background: linear-gradient(90deg, #2563EB, #0D9488);
-    color: white !important;
-    border: none;
-    border-radius: 9px;
-    font-weight: 600;
-    min-height: 42px;
-}
-
-div.stButton > button:hover,
-div.stDownloadButton > button:hover {
-    background: #17365D;
-    color: white !important;
-    border: none;
-}
-
-[data-testid="stFileUploader"] section {
-    background: #EAF2FF;
-    border: 2px dashed #3988D6;
-    border-radius: 14px;
-}
-
-[data-testid="stFileUploader"] button {
-    background: #2563EB !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 8px !important;
-}
-
-[data-testid="stMetric"] {
+div[data-testid="stMetric"] {
     background: white;
     padding: 17px;
-    border: 1px solid #E2E8F0;
     border-radius: 12px;
+    border: 1px solid #E3EAF2;
 }
-
-[data-testid="stTabs"] button {
-    font-weight: 600;
+.stButton button, .stDownloadButton button {
+    background: #176B87;
+    color: white;
+    border-radius: 8px;
+    border: none;
 }
-
-.footer {
-    text-align: center;
-    color: #64748B;
-    padding: 20px;
-    font-size: 14px;
+.stButton button:hover, .stDownloadButton button:hover {
+    background: #104D68;
+    color: white;
+}
+h1, h2, h3 {
+    color: #142D4E;
 }
 </style>
 """, unsafe_allow_html=True)
 
+# ---------------- FILE LOCATIONS ----------------
+APP_FOLDER = Path(__file__).resolve().parent
+ROOT_FOLDER = APP_FOLDER.parent
 
-# ================= HEADER =================
+possible_powerbi_folders = [
+    ROOT_FOLDER / "PowerBI",
+    APP_FOLDER / "PowerBI",
+    ROOT_FOLDER / "powerbi",
+    APP_FOLDER / "powerbi"
+]
 
+POWERBI_FOLDER = next(
+    (folder for folder in possible_powerbi_folders if folder.exists()),
+    ROOT_FOLDER / "PowerBI"
+)
+
+pdf_files = list(POWERBI_FOLDER.glob("*.pdf")) if POWERBI_FOLDER.exists() else []
+pbix_files = list(POWERBI_FOLDER.glob("*.pbix")) if POWERBI_FOLDER.exists() else []
+
+# ---------------- HEADER ----------------
 st.markdown("""
 <div class="hero">
     <h1>📊 InsightIQ</h1>
     <p>Interactive Business Intelligence & Data Analytics Platform</p>
-    <p>Transform your data into meaningful business insights.</p>
+    <p>Transform raw data into meaningful business insights.</p>
 </div>
 """, unsafe_allow_html=True)
 
+# ---------------- NAVIGATION ----------------
+st.sidebar.title("INSIGHTIQ")
+st.sidebar.markdown("---")
+page = st.sidebar.radio(
+    "Navigation",
+    ["Home", "Dynamic Analytics", "Power BI Dashboard"]
+)
+st.sidebar.markdown("---")
+st.sidebar.caption("Data Analytics | Business Intelligence")
 
-# ================= NAVIGATION =================
+# =====================================================
+# HOME
+# =====================================================
+if page == "Home":
 
-home_tab, analytics_tab, powerbi_tab = st.tabs([
-    "🏠 Home",
-    "📁 Dynamic Analytics",
-    "📊 Power BI Dashboard"
-])
-
-
-# ==================================================
-# HOME PAGE
-# ==================================================
-
-with home_tab:
-
-    st.header("Welcome to InsightIQ")
-
+    st.title("Welcome to InsightIQ")
     st.write(
-        "A unified analytics platform combining dynamic "
-        "data exploration with business intelligence."
+        "InsightIQ is an interactive analytics platform that combines "
+        "Python-based data analysis with Power BI business intelligence."
     )
+
+    st.markdown("### Platform Features")
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.subheader("📁 Dynamic Data Analytics")
-        st.write("""
-        - Upload CSV and Excel datasets.
-        - Explore data through interactive tables.
-        - Generate statistical summaries.
-        - Identify missing values and duplicates.
-        - Create interactive visualizations.
-        - Download cleaned datasets.
-        """)
+        st.markdown("""
+        <div class="section">
+            <h3>📁 Dynamic Analytics</h3>
+            Upload CSV and Excel datasets, explore information,
+            generate statistics, visualize data and perform
+            basic data cleaning.
+        </div>
+        """, unsafe_allow_html=True)
 
     with col2:
-        st.subheader("📊 Power BI Business Intelligence")
-        st.write("""
-        - FMCG sales performance analysis.
-        - Revenue and profit indicators.
-        - Monthly sales analysis.
-        - Business intelligence report preview.
-        - Downloadable PDF and Power BI project.
-        """)
+        st.markdown("""
+        <div class="section">
+            <h3>📈 Power BI Dashboard</h3>
+            Access the FMCG sales business intelligence report
+            and download the Power BI project files.
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.divider()
-
-    st.subheader("Platform Highlights")
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("Data Analysis", "Dynamic")
-    c2.metric("File Formats", "CSV / Excel")
-    c3.metric("Visualizations", "Interactive")
-    c4.metric("BI Platform", "Power BI")
-
-    st.divider()
-
-    st.subheader("Our Objective")
-
+    st.markdown("### Technologies Used")
     st.write(
-        "InsightIQ aims to simplify data analysis by allowing "
-        "users to upload datasets, explore patterns, identify "
-        "data-quality issues and understand business performance "
-        "through meaningful visualizations."
+        "Python | Streamlit | Pandas | NumPy | Plotly | Power BI | DAX"
     )
 
-
-# ==================================================
+# =====================================================
 # DYNAMIC ANALYTICS
-# ==================================================
+# =====================================================
+elif page == "Dynamic Analytics":
 
-with analytics_tab:
-
-    st.header("📁 Dynamic Data Analytics")
-
-    st.write(
-        "Upload your own dataset to explore, analyze and visualize it."
-    )
+    st.title("📊 Dynamic Data Analytics")
+    st.write("Upload your dataset to begin exploring and analyzing your data.")
 
     uploaded_file = st.file_uploader(
-        "Upload your dataset",
-        type=["csv", "xlsx", "xls"],
-        key="insightiq_upload"
+        "Upload CSV or Excel File",
+        type=["csv", "xlsx", "xls"]
     )
 
     if uploaded_file is not None:
 
         try:
-
             if uploaded_file.name.lower().endswith(".csv"):
-
                 try:
                     df = pd.read_csv(uploaded_file)
                 except UnicodeDecodeError:
                     uploaded_file.seek(0)
-                    df = pd.read_csv(
-                        uploaded_file,
-                        encoding="latin-1"
-                    )
-
+                    df = pd.read_csv(uploaded_file, encoding="latin1")
             else:
                 df = pd.read_excel(uploaded_file)
 
             if df.empty:
                 st.warning("The uploaded dataset is empty.")
+                st.stop()
 
-            else:
+            st.success("Dataset uploaded successfully!")
 
-                st.success("Dataset uploaded successfully!")
+            # KPIs
+            st.markdown("### Dataset Overview")
 
-                # DATASET KPIs
+            c1, c2, c3, c4 = st.columns(4)
 
-                st.subheader("📌 Dataset Overview")
+            c1.metric("Total Rows", f"{df.shape[0]:,}")
+            c2.metric("Total Columns", f"{df.shape[1]:,}")
+            c3.metric("Missing Values", f"{int(df.isnull().sum().sum()):,}")
+            c4.metric("Duplicate Rows", f"{int(df.duplicated().sum()):,}")
 
-                c1, c2, c3, c4 = st.columns(4)
+            tab1, tab2, tab3, tab4 = st.tabs([
+                "Data Preview",
+                "Statistics",
+                "Visualizations",
+                "Data Cleaning"
+            ])
 
-                c1.metric("Total Rows", f"{len(df):,}")
-                c2.metric("Total Columns", len(df.columns))
-                c3.metric(
-                    "Missing Values",
-                    f"{int(df.isna().sum().sum()):,}"
-                )
-                c4.metric(
-                    "Duplicate Rows",
-                    f"{int(df.duplicated().sum()):,}"
-                )
+            # DATA PREVIEW
+            with tab1:
+                st.subheader("Dataset Preview")
+                st.dataframe(df.head(100), use_container_width=True)
 
-                st.divider()
+                st.subheader("Column Information")
 
-                # DATA PREVIEW
+                info_df = pd.DataFrame({
+                    "Column": df.columns,
+                    "Data Type": df.dtypes.astype(str).values,
+                    "Missing Values": df.isnull().sum().values,
+                    "Unique Values": df.nunique().values
+                })
 
-                st.subheader("📋 Dataset Preview")
+                st.dataframe(info_df, use_container_width=True)
 
-                st.dataframe(
-                    df.head(100),
-                    use_container_width=True
-                )
-
-                # STATISTICS
-
-                st.subheader("📈 Statistical Summary")
+            # STATISTICS
+            with tab2:
+                st.subheader("Statistical Summary")
 
                 st.dataframe(
                     df.describe(include="all").T,
                     use_container_width=True
                 )
 
-                st.divider()
-
-                # CHARTS
-
-                st.subheader("📊 Interactive Visualizations")
+            # VISUALIZATIONS
+            with tab3:
+                st.subheader("Interactive Data Visualization")
 
                 numeric_cols = df.select_dtypes(
                     include=np.number
                 ).columns.tolist()
 
-                categorical_cols = df.select_dtypes(
-                    include=["object", "category", "bool"]
-                ).columns.tolist()
+                all_cols = df.columns.tolist()
 
-                chart_type = st.selectbox(
-                    "Select Visualization",
-                    [
-                        "Bar Chart",
-                        "Line Chart",
-                        "Histogram",
-                        "Pie Chart",
-                        "Scatter Plot",
-                        "Box Plot"
-                    ]
-                )
+                if len(all_cols) > 0:
 
-                if chart_type == "Histogram":
+                    chart_type = st.selectbox(
+                        "Select Chart Type",
+                        [
+                            "Bar Chart",
+                            "Line Chart",
+                            "Histogram",
+                            "Pie Chart",
+                            "Scatter Plot",
+                            "Box Plot"
+                        ]
+                    )
 
-                    if numeric_cols:
-
-                        col = st.selectbox(
-                            "Select Numerical Column",
+                    if chart_type == "Histogram":
+                        column = st.selectbox(
+                            "Select Column",
                             numeric_cols
+                        ) if numeric_cols else None
+
+                        if column:
+                            fig = px.histogram(
+                                df,
+                                x=column,
+                                title=f"Distribution of {column}",
+                                template="plotly_white"
+                            )
+                            st.plotly_chart(fig, use_container_width=True)
+
+                    elif chart_type == "Pie Chart":
+                        column = st.selectbox(
+                            "Select Column",
+                            all_cols
                         )
 
-                        fig = px.histogram(
-                            df,
-                            x=col,
-                            title=f"Distribution of {col}",
-                            template="plotly_white"
-                        )
-
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
-
-                    else:
-                        st.info("No numerical columns available.")
-
-                elif chart_type == "Pie Chart":
-
-                    if categorical_cols:
-
-                        col = st.selectbox(
-                            "Select Category",
-                            categorical_cols
-                        )
-
-                        counts = (
-                            df[col]
-                            .fillna("Missing")
-                            .astype(str)
-                            .value_counts()
-                            .head(15)
-                            .rename_axis(col)
-                            .reset_index(name="Count")
-                        )
+                        pie_data = df[column].value_counts().head(15).reset_index()
+                        pie_data.columns = ["Category", "Count"]
 
                         fig = px.pie(
-                            counts,
-                            names=col,
+                            pie_data,
+                            names="Category",
                             values="Count",
-                            title=f"Distribution of {col}",
+                            title=f"Distribution of {column}",
                             template="plotly_white"
                         )
+                        st.plotly_chart(fig, use_container_width=True)
 
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
+                    elif chart_type in ["Bar Chart", "Line Chart"]:
+                        if len(all_cols) >= 1:
+                            x_col = st.selectbox("X Axis", all_cols)
 
-                    else:
-                        st.info("No categorical columns available.")
+                            y_options = [
+                                col for col in numeric_cols
+                                if col != x_col
+                            ]
 
-                elif chart_type in ["Bar Chart", "Line Chart"]:
+                            if y_options:
+                                y_col = st.selectbox("Y Axis", y_options)
 
-                    if categorical_cols and numeric_cols:
+                                if chart_type == "Bar Chart":
+                                    fig = px.bar(
+                                        df,
+                                        x=x_col,
+                                        y=y_col,
+                                        title=f"{y_col} by {x_col}",
+                                        template="plotly_white"
+                                    )
+                                else:
+                                    fig = px.line(
+                                        df,
+                                        x=x_col,
+                                        y=y_col,
+                                        title=f"{y_col} by {x_col}",
+                                        template="plotly_white"
+                                    )
 
-                        x = st.selectbox(
-                            "Select Category / X-axis",
-                            categorical_cols
-                        )
+                                st.plotly_chart(fig, use_container_width=True)
+                            else:
+                                st.info("A numeric column is required for the Y axis.")
 
-                        y = st.selectbox(
-                            "Select Numerical / Y-axis",
-                            numeric_cols
-                        )
+                    elif chart_type == "Scatter Plot":
+                        if len(numeric_cols) >= 2:
+                            x_col = st.selectbox("X Axis", numeric_cols)
+                            y_options = [c for c in numeric_cols if c != x_col]
+                            y_col = st.selectbox("Y Axis", y_options)
 
-                        chart_df = (
-                            df.groupby(x, dropna=False)[y]
-                            .sum()
-                            .reset_index()
-                        )
-
-                        if chart_type == "Bar Chart":
-
-                            fig = px.bar(
-                                chart_df,
-                                x=x,
-                                y=y,
-                                title=f"{y} by {x}",
+                            fig = px.scatter(
+                                df,
+                                x=x_col,
+                                y=y_col,
+                                title=f"{x_col} vs {y_col}",
                                 template="plotly_white"
                             )
-
+                            st.plotly_chart(fig, use_container_width=True)
                         else:
+                            st.info("At least two numeric columns are required.")
 
-                            fig = px.line(
-                                chart_df,
-                                x=x,
-                                y=y,
-                                title=f"{y} by {x}",
+                    elif chart_type == "Box Plot":
+                        if numeric_cols:
+                            column = st.selectbox("Select Column", numeric_cols)
+
+                            fig = px.box(
+                                df,
+                                y=column,
+                                title=f"Box Plot of {column}",
                                 template="plotly_white"
                             )
+                            st.plotly_chart(fig, use_container_width=True)
+                        else:
+                            st.info("No numeric columns are available.")
 
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
+            # DATA CLEANING
+            with tab4:
+                st.subheader("Data Quality & Cleaning")
 
-                    else:
-                        st.info(
-                            "This chart needs both categorical "
-                            "and numerical columns."
-                        )
-
-                elif chart_type == "Scatter Plot":
-
-                    if len(numeric_cols) >= 2:
-
-                        x = st.selectbox(
-                            "Select X-axis",
-                            numeric_cols
-                        )
-
-                        y_options = [
-                            col for col in numeric_cols if col != x
-                        ]
-
-                        y = st.selectbox(
-                            "Select Y-axis",
-                            y_options
-                        )
-
-                        fig = px.scatter(
-                            df,
-                            x=x,
-                            y=y,
-                            title=f"{y} vs {x}",
-                            template="plotly_white"
-                        )
-
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
-
-                    else:
-                        st.info(
-                            "At least two numerical columns are required."
-                        )
-
-                elif chart_type == "Box Plot":
-
-                    if numeric_cols:
-
-                        col = st.selectbox(
-                            "Select Numerical Column",
-                            numeric_cols
-                        )
-
-                        fig = px.box(
-                            df,
-                            y=col,
-                            title=f"Box Plot of {col}",
-                            template="plotly_white"
-                        )
-
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
-
-                    else:
-                        st.info("No numerical columns available.")
-
-                st.divider()
-
-                # DATA QUALITY
-
-                st.subheader("🔍 Data Quality Report")
-
-                quality_df = pd.DataFrame({
-                    "Column": df.columns,
-                    "Data Type": df.dtypes.astype(str).values,
-                    "Missing Values": df.isna().sum().values,
-                    "Unique Values": df.nunique().values
-                })
-
+                st.write("Missing values in each column:")
                 st.dataframe(
-                    quality_df,
+                    df.isnull().sum().reset_index().rename(
+                        columns={"index": "Column", 0: "Missing Values"}
+                    ),
                     use_container_width=True
                 )
 
-                st.divider()
+                cleaned_df = df.copy()
 
-                # CLEANING
+                if st.checkbox("Remove Duplicate Rows"):
+                    cleaned_df = cleaned_df.drop_duplicates()
 
-                st.subheader("🧹 Basic Data Cleaning")
-
-                clean_df = df.copy()
-
-                remove_duplicates = st.checkbox(
-                    "Remove duplicate rows"
-                )
-
-                if remove_duplicates:
-                    clean_df = clean_df.drop_duplicates()
-
-                fill_missing = st.checkbox(
-                    "Fill missing numerical values with median"
-                )
-
-                if fill_missing:
-
-                    for col in clean_df.select_dtypes(
+                if st.checkbox("Fill Missing Numeric Values with Median"):
+                    numeric_columns = cleaned_df.select_dtypes(
                         include=np.number
-                    ).columns:
+                    ).columns
 
-                        median = clean_df[col].median()
-
-                        if pd.notna(median):
-                            clean_df[col] = clean_df[col].fillna(
-                                median
+                    for col in numeric_columns:
+                        if cleaned_df[col].isnull().any():
+                            cleaned_df[col] = cleaned_df[col].fillna(
+                                cleaned_df[col].median()
                             )
 
-                st.write(
-                    f"Rows after cleaning: {len(clean_df):,}"
+                st.metric(
+                    "Rows After Cleaning",
+                    f"{len(cleaned_df):,}"
                 )
 
-                csv_data = clean_df.to_csv(
-                    index=False
-                ).encode("utf-8")
+                csv_data = cleaned_df.to_csv(index=False).encode("utf-8")
 
                 st.download_button(
-                    "⬇️ Download Processed Dataset",
+                    "⬇️ Download Cleaned Dataset",
                     data=csv_data,
                     file_name="InsightIQ_Cleaned_Data.csv",
                     mime="text/csv"
                 )
 
         except Exception as e:
-
-            st.error(
-                f"Unable to process this dataset: {e}"
-            )
+            st.error(f"Unable to process this file: {e}")
 
     else:
+        st.info("Upload a CSV or Excel file to start your analysis.")
 
-        st.info(
-            "Upload a CSV or Excel file to start your analysis."
-        )
-
-
-# ==================================================
+# =====================================================
 # POWER BI DASHBOARD
-# ==================================================
+# =====================================================
+elif page == "Power BI Dashboard":
 
-with powerbi_tab:
-
-    st.header("📊 Power BI Dashboard")
+    st.title("📈 Power BI Business Intelligence Dashboard")
 
     st.write(
-        "FMCG Sales Analysis | Retail FMCG Sales Dataset 2024"
+        "Explore the FMCG Sales Analysis project developed using "
+        "Microsoft Power BI and the Retail FMCG Sales Dataset 2024."
     )
 
-    # FIND POWER BI FOLDER
+    st.markdown("### FMCG Sales Analysis")
 
-    app_folder = Path(__file__).resolve().parent
+    st.markdown("""
+    <div class="section">
+        <h3>Business Intelligence Report</h3>
+        <p>
+        This dashboard focuses on analyzing FMCG sales performance,
+        revenue trends, transactions, units sold and profit.
+        </p>
+        <p><b>Dataset:</b> Retail FMCG Sales Dataset 2024</p>
+        <p><b>Tool:</b> Microsoft Power BI</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    possible_paths = [
-        app_folder.parent / "PowerBI",
-        app_folder / "PowerBI",
-        app_folder.parent / "powerbi",
-        app_folder / "powerbi"
-    ]
+    st.markdown("### Key Performance Indicators")
 
-    powerbi_folder = next(
-        (
-            folder for folder in possible_paths
-            if folder.is_dir()
-        ),
-        None
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Revenue", "39.34 M")
+    col2.metric("Total Transactions", "FMCG Sales")
+    col3.metric("Total Units Sold", "Sales Analysis")
+    col4.metric("Total Profit", "Business KPI")
+
+    st.markdown("### Project Files")
+
+    if pdf_files:
+        for pdf in pdf_files:
+            with open(pdf, "rb") as file:
+                st.download_button(
+                    label=f"⬇️ Download PDF Report – {pdf.name}",
+                    data=file.read(),
+                    file_name=pdf.name,
+                    mime="application/pdf",
+                    key=f"pdf_{pdf.name}"
+                )
+    else:
+        st.warning(
+            "PDF report not found. Upload your PDF file into the "
+            "PowerBI folder in your GitHub repository."
+        )
+
+    if pbix_files:
+        for pbix in pbix_files:
+            with open(pbix, "rb") as file:
+                st.download_button(
+                    label=f"⬇️ Download Power BI Project – {pbix.name}",
+                    data=file.read(),
+                    file_name=pbix.name,
+                    mime="application/octet-stream",
+                    key=f"pbix_{pbix.name}"
+                )
+    else:
+        st.warning(
+            "PBIX file not found. Upload your Power BI file into the "
+            "PowerBI folder in your GitHub repository."
+        )
+
+    st.caption(
+        "The Power BI report files are available for download above."
     )
 
-    pdf_file = None
-    pbix_file = None
-
-    if powerbi_folder:
-
-        pdf_files = list(powerbi_folder.glob("*.pdf"))
-        pbix_files = list(powerbi_folder.glob("*.pbix"))
-
-        if pdf_files:
-            pdf_file = pdf_files[0]
-
-        if pbix_files:
-            pbix_file = pbix_files[0]
-
-    # POWER BI KPI CARDS
-
-    st.subheader("Business Performance")
-
-    a, b, c, d = st.columns(4)
-
-    a.metric("Total Revenue", "39.34 M")
-    b.metric("Business Area", "FMCG")
-    c.metric("Report Year", "2024")
-    d.metric("Platform", "Power BI")
-
-    st.divider()
-
-    # PDF PREVIEW
-
-    st.subheader("📄 Dashboard Report Preview")
-
-    if pdf_file is not None:
-
-        try:
-
-            pdf_bytes = pdf_file.read_bytes()
-
-            encoded_pdf = base64.b64encode(
-                pdf_bytes
-            ).decode("utf-8")
-
-            pdf_html = f"""
-            <iframe
-                src="data:application/pdf;base64,{encoded_pdf}"
-                width="100%"
-                height="700"
-                style="border:1px solid #DCE3ED;
-                       border-radius:12px;"
-            ></iframe>
-            """
-
-            st.components.v1.html(
-                pdf_html,
-                height=720,
-                scrolling=True
-            )
-
-            st.download_button(
-                "⬇️ Download Power BI PDF Report",
-                data=pdf_bytes,
-                file_name=pdf_file.name,
-                mime="application/pdf"
-            )
-
-        except Exception as e:
-
-            st.error(f"PDF preview could not load: {e}")
-
-            st.download_button(
-                "⬇️ Download Power BI PDF",
-                data=pdf_file.read_bytes(),
-                file_name=pdf_file.name,
-                mime="application/pdf"
-            )
-
-    else:
-
-        st.warning(
-            "PDF file not found. Make sure the PowerBI folder "
-            "is in the repository root and contains your PDF."
-        )
-
-    st.divider()
-
-    # PBIX DOWNLOAD
-
-    st.subheader("💻 Power BI Desktop Project")
-
-    if pbix_file is not None:
-
-        st.write(
-            "Download the original Power BI project to open "
-            "and explore it in Power BI Desktop."
-        )
-
-        st.download_button(
-            "⬇️ Download Power BI Project (.PBIX)",
-            data=pbix_file.read_bytes(),
-            file_name=pbix_file.name,
-            mime="application/octet-stream"
-        )
-
-    else:
-
-        st.warning(
-            "PBIX file not found. Check the PowerBI folder "
-            "and make sure your PBIX file is uploaded."
-        )
-
-
-# ================= FOOTER =================
-
-st.divider()
-
-st.markdown("""
-<div class="footer">
-    <b>InsightIQ</b> | Turning Data into Decisions.<br>
-    Made by <b>Jassimar Kaur</b>
-</div>
-""", unsafe_allow_html=True)
+# ---------------- END ----------------
