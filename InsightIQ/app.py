@@ -445,4 +445,4 @@ st.markdown(
     "<center>© 2026 InsightIQ | Turning Data into Decisions.</center>",
     unsafe_allow_html=True
 )
-```
+
